@@ -27,6 +27,8 @@ struct SpringGeom {
   int nameBase, phraseBase, metaBase, barY, barW;   // the middle
   int nameW, phraseW, metaW;   // the widest name, phrase and state line (longer ones end in "…")
   float dotsR, dotsSpread;                          // past K: the dots round 6 o'clock
+  float arrowR;           // the rim arrow to a waiter off the turn
+  int notchTop;           // the notch at 12 o'clock: its top edge
   int netBase;            // on Wi-Fi: the Wi-Fi mark's base, under the context bar
 };
 
@@ -42,6 +44,7 @@ static inline SpringGeom springOrbit28() {
   g.nameBase = 240; g.phraseBase = 276; g.metaBase = 306; g.barY = 332; g.barW = 140;
   g.nameW = 252; g.phraseW = 256; g.metaW = 224;
   g.dotsR = 233; g.dotsSpread = 30;
+  g.arrowR = 229; g.notchTop = 3;
   g.netBase = 358;
   return g;
 }
@@ -54,7 +57,16 @@ static inline SpringGeom springDial21() {
   g.nameBase = 216; g.phraseBase = 254; g.metaBase = 290; g.barY = 314; g.barW = 120;
   g.nameW = 340; g.phraseW = 256; g.metaW = 260;
   g.dotsR = 233; g.dotsSpread = 26;
+  g.arrowR = 229; g.notchTop = 3;
   g.netBase = 350;
+  return g;
+}
+
+// The Knob's (1.75″ AMOLED, 466 px round): the Dial's turn on a frame whose
+// glass shows only r <= 232, so the dots, the rim arrow and the notch sit further in.
+static inline SpringGeom springKnob175() {
+  SpringGeom g = springDial21();
+  g.dotsR = 222; g.arrowR = 223; g.notchTop = 11;
   return g;
 }
 

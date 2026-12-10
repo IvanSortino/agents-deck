@@ -40,6 +40,11 @@ static inline SpringLayout layoutSpring21() {
   return SpringLayout{roundTheme(), detailDial(), springDial21(), &FONT_R35, &FONT_R30};
 }
 
+// The 1.75″ (Waveshare ESP32-P4 Knob): the 2.1″ inside the glass's r <= 232.
+static inline SpringLayout layoutSpringKnob175() {
+  return SpringLayout{roundTheme(), detailDial(), springKnob175(), &FONT_R35, &FONT_R30};
+}
+
 // The 2.8″ (Orbit board): name 30 px bold, phrase 30 px.
 static inline SpringLayout layoutSpring28() {
   return SpringLayout{roundTheme(), detailOrbit(), springOrbit28(), &FONT_R30B, &FONT_R30};
@@ -214,13 +219,12 @@ static inline int arrowSide(const SpringGeom& G, const Fleet& f, int sel) {
   return !found ? 0 : best > 0 ? 1 : -1;
 }
 
-constexpr float kArrowR = 229;
 
-static inline RoundRect arrowBox(int side) {
+static inline RoundRect arrowBox(const SpringGeom& G, int side) {
   float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
   for (int a = 8; a <= 44; a += 2) {
     float x, y;
-    springPolar(kArrowR, (float)(a * side), x, y);
+    springPolar(G.arrowR, (float)(a * side), x, y);
     if (x < x0) x0 = x;
     if (x > x1) x1 = x;
     if (y < y0) y0 = y;
@@ -260,7 +264,7 @@ static inline void build(const SpringLayout& L, const RoundInput& in, Frame& fr)
   fr.n = 0;
 
   Elem notch = elem(El::Notch);
-  notch.box = rectOf(229, 1, 252, 16);
+  notch.box = rectOf(229, G.notchTop - 2, 252, G.notchTop + 13);
   push(fr, notch);
 
   // On Wi-Fi or Bluetooth: its mark under the middle, behind the critters that pass it.
@@ -360,7 +364,7 @@ static inline void build(const SpringLayout& L, const RoundInput& in, Frame& fr)
     Elem e = elem(El::Arrow);
     e.side = (int8_t)side;
     e.sig = (uint32_t)(side + 2);
-    e.box = arrowBox(side);
+    e.box = arrowBox(G, side);
     push(fr, e);
   }
 }
@@ -464,14 +468,23 @@ static inline const Stamp& haloStamp(bool waiting, int s) {
   return h;
 }
 
-// The rim arc pointing to a waiter off the turn, one per side, round the screen's centre.
-static inline const Stamp& arcStamp(int side) {
+// The rim arc pointing to a waiter off the turn, one per side, round the screen's
+// centre at radius r (made again if a layout with another radius asks: host tests only).
+static inline const Stamp& arcStamp(float r, int side) {
   static Stamp st[2];
-  Stamp& h = st[side > 0 ? 1 : 0];
-  if (!h.made)
+  static float madeR[2];
+  const int i = side > 0 ? 1 : 0;
+  Stamp& h = st[i];
+  if (h.made && madeR[i] != r) {
+    free(h.px);
+    h = Stamp{};
+  }
+  if (!h.made) {
+    madeR[i] = r;
     makeStamp(h, 240, 1, [&](Canvas& c, int cx, int cy, int) {
-      strokeArc(c, cx, cy, kArrowR, 4, side > 0 ? 12 : 320, 28, 0xFFFF);
+      strokeArc(c, cx, cy, r, 4, side > 0 ? 12 : 320, 28, 0xFFFF);
     });
+  }
   return h;
 }
 
@@ -532,7 +545,7 @@ static inline void drawElem(Canvas& c, const SpringLayout& L, const RoundInput& 
   const Fleet& f = *in.fleet;
   switch (e.kind) {
     case El::Notch:
-      fillTri(c, 231, 3, 249, 3, 240, 14, T.t.ink);
+      fillTri(c, 231, G.notchTop, 249, G.notchTop, 240, G.notchTop + 11, T.t.ink);
       return;
     case El::Critter: {
       const Agent& a = f.agents[e.agent];
@@ -581,10 +594,10 @@ static inline void drawElem(Canvas& c, const SpringLayout& L, const RoundInput& 
       return;
     case El::Arrow: {
       const int side = e.side;
-      drawStamp(c, arcStamp(side), 240, 240, &T.t.accent);
+      drawStamp(c, arcStamp(G.arrowR, side), 240, 240, &T.t.accent);
       const float t = (12.f * side - 90) * kRoundPi / 180;
       float x1, y1;
-      springPolar(kArrowR, 12.f * side, x1, y1);
+      springPolar(G.arrowR, 12.f * side, x1, y1);
       const float tx = side < 0 ? -sinf(t) : sinf(t), ty = side < 0 ? cosf(t) : -cosf(t);
       const float nx = cosf(t), ny = sinf(t);
       fillTri(c, x1 + tx * 12, y1 + ty * 12, x1 + nx * 8, y1 + ny * 8, x1 - nx * 8, y1 - ny * 8, T.t.accent);
@@ -634,8 +647,8 @@ class SpringPanel : public RoundLayout {
       spring_draw::haloStamp(true, sc);
       spring_draw::haloStamp(false, sc);
     }
-    spring_draw::arcStamp(1);
-    spring_draw::arcStamp(-1);
+    spring_draw::arcStamp(L.G.arrowR, 1);
+    spring_draw::arcStamp(L.G.arrowR, -1);
   }
   Kind kind() const override { return Kind::Spring; }
   const SpringGeom* spring() const override { return &L.G; }
