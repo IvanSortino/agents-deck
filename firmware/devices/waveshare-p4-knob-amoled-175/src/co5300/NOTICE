@@ -1,0 +1,7 @@
+esp_lcd_co5300.h, esp_lcd_co5300_interface.h and esp_lcd_co5300_mipi.c are the
+CO5300 MIPI-DSI panel driver from Waveshare's ESP32-P4-Knob-Touch-AMOLED-1.75
+repository (examples/arduino/libraries/board_display/src/driver), unchanged:
+https://github.com/waveshareteam/ESP32-P4-Knob-Touch-AMOLED-1.75
+
+Copyright Espressif Systems (Shanghai) CO LTD and Waveshare, licensed under the
+Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
