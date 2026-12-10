@@ -377,6 +377,16 @@ static inline void springTurnTo(RoundUi& ui, const Fleet& f, int i, uint32_t ms)
   springStep(ui, f, springShortest(springIndex(ui.spring.to, f.count), i, f.count), ms);
 }
 
+// A knob's detents (clockwise positive) turn the ring on home, one agent
+// each, like a swipe left. Off home, or with fewer than two agents, nothing
+// moves. True if it turned.
+static inline bool roundKnob(RoundUi& ui, const RoundLayout& L, const Fleet& f, int steps, uint32_t ms) {
+  if (!steps || ui.screen != RoundScreen::Home || !isSpring(L) || f.count < 2) return false;
+  springStep(ui, f, steps, ms);
+  ui.lastTouchMs = ms;   // holds off the turn to a waiter, as a touch does
+  return true;
+}
+
 // Keeps the ring on its agent while the fleet changes, and puts it on the
 // one that matters most the first time.
 static inline void springSync(RoundUi& ui, const Fleet& f, uint32_t ms) {

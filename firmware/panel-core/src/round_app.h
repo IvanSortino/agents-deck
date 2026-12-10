@@ -54,6 +54,7 @@ struct RoundBoard {
   void (*touchPoints)(TouchPoints& t);
   void (*brightness)(uint8_t level);       // 0..255
   int bootPin;                             // the BOOT button (active low): back home; -1 for none
+  int (*knobSteps)();                      // optional: knob detents since the last call, clockwise positive
   uint8_t brightActive, brightIdle;
   // Optional: a line of the board's own in the debug report every 5 s.
   void (*debugNote)();
@@ -335,6 +336,17 @@ static void buttonPump() {
   }
 }
 
+// A knob (optional) turns the ring on home; any detent wakes a dimmed screen.
+static void knobPump() {
+  if (!board.knobSteps) return;
+  const int steps = board.knobSteps();
+  if (!steps) return;
+  const uint32_t now = millis();
+  if (fleet && roundKnob(ui, *board.layout, fleet->fleet, steps, now)) ROUND_LOG("knob: %+d", steps);
+  lastActiveMs = now;
+  dirty = true;
+}
+
 #ifdef ROUND_BENCH
 // A made-up fleet of 14: every state, both species, hats, some context used.
 static void benchFleet() {
@@ -452,6 +464,7 @@ static inline void roundAppLoop() {
 #endif
   touchPump();
   buttonPump();
+  knobPump();
   static uint32_t lastFrame = 0, turnFrom = 0;
 #if defined(PANEL_DEBUG) || defined(ROUND_BENCH)
   static uint32_t lastNote = 0;

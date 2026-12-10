@@ -429,7 +429,63 @@ static void testFitsGlass(const SpringLayout& L, float maxR) {
   }
 }
 
+// A knob detent turns the ring one agent, clockwise like a swipe left; a
+// second detent inside the same step adds to it.
+static void testKnobTurnsHome() {
+  Fleet f = crowd(20);
+  RoundUi ui;
+  uint32_t ms = 5000;
+  roundSync(ui, kSpring, f, ms);
+  springSet(ui.spring, 0);
+  const float t0 = ui.spring.to;
+  assert(roundKnob(ui, kSpring, f, 1, ms));
+  assert(ui.spring.to == t0 + 1 && ui.lastTouchMs == ms);
+  assert(roundKnob(ui, kSpring, f, -2, ms + 1000));
+  assert(ui.spring.to == t0 - 1);
+  assert(!roundKnob(ui, kSpring, f, 0, ms + 2000));
+  assert(ui.spring.to == t0 - 1);
+}
+
+static void testKnobAccumulates() {
+  Fleet f = crowd(20);
+  RoundUi ui;
+  roundSync(ui, kSpring, f, 5000);
+  springSet(ui.spring, 0);
+  const float t0 = ui.spring.to;
+  for (uint32_t ms : {0u, 50u, 100u}) assert(roundKnob(ui, kSpring, f, 1, 5000 + ms));
+  assert(ui.spring.to == t0 + 3);
+}
+
+// Off home (a card, a prompt) the knob moves nothing hidden.
+static void testKnobIgnoredOffHome() {
+  Fleet f = crowd(20);
+  RoundUi ui;
+  roundSync(ui, kSpring, f, 5000);
+  springSet(ui.spring, 0);
+  const float t0 = ui.spring.to;
+  for (RoundScreen s : {RoundScreen::Detail, RoundScreen::Prompt}) {
+    ui.screen = s;
+    assert(!roundKnob(ui, kSpring, f, 1, 6000));
+    assert(ui.spring.to == t0);
+  }
+}
+
+static void testKnobFewAgents() {
+  for (int n : {0, 1}) {
+    Fleet f = crowd(n);
+    RoundUi ui;
+    roundSync(ui, kSpring, f, 5000);
+    const float t0 = ui.spring.to;
+    assert(!roundKnob(ui, kSpring, f, 1, 6000));
+    assert(ui.spring.to == t0);
+  }
+}
+
 int main() {
+  testKnobTurnsHome();
+  testKnobAccumulates();
+  testKnobIgnoredOffHome();
+  testKnobFewAgents();
   testGeometry();
   testTurning();
   testWaiters();
