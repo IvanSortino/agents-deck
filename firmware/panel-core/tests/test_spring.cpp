@@ -498,6 +498,35 @@ static void testKnobFastSpin() {
   }
 }
 
+// A detent during a long turn (to a waiter, a fling) never pulls the ring back
+// or cuts the turn short: it adds its step in its own direction.
+static void testKnobKeepsLongTurn() {
+  Fleet f = crowd(40);
+  for (int dir : {1, -1}) {
+    RoundUi ui;
+    roundSync(ui, kSpring, f, 5000);
+    springSet(ui.spring, 0);
+    const float t0 = ui.spring.to;
+    springStep(ui, f, 20 * dir, 5000);
+    roundKnob(ui, kSpring, f, dir, 5010);
+    assert((ui.spring.to - t0) * dir >= 20);
+    roundKnob(ui, kSpring, f, -dir, 5020);
+    assert((ui.spring.to - t0) * dir >= 19);
+  }
+}
+
+// While a finger is down the knob leaves the ring to the finger.
+static void testKnobIgnoredWhileTouching() {
+  Fleet f = crowd(20);
+  RoundUi ui;
+  roundSync(ui, kSpring, f, 5000);
+  springSet(ui.spring, 0);
+  const float t0 = ui.spring.to;
+  ui.down = true;
+  assert(!roundKnob(ui, kSpring, f, 1, 6000));
+  assert(ui.spring.to == t0);
+}
+
 // Off home (a card, a prompt) the knob moves nothing hidden.
 static void testKnobIgnoredOffHome() {
   Fleet f = crowd(20);
@@ -527,6 +556,8 @@ int main() {
   testKnobTurnsHome();
   testKnobAccumulates();
   testKnobFastSpin();
+  testKnobKeepsLongTurn();
+  testKnobIgnoredWhileTouching();
   testKnobIgnoredOffHome();
   testKnobFewAgents();
   testGeometry();

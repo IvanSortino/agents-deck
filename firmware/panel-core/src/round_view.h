@@ -378,16 +378,17 @@ static inline void springTurnTo(RoundUi& ui, const Fleet& f, int i, uint32_t ms)
 }
 
 // A knob's detents (clockwise positive) turn the ring on home, one agent
-// each, like a swipe left. Off home, or with fewer than two agents, nothing
-// moves. A fast spin runs the ring at most one turn (K agents) ahead of
+// each, like a swipe left. Off home, with a finger down, or with fewer than
+// two agents, nothing moves. A fast spin runs the ring at most one turn ahead of
 // where it is, so it stops soon after the knob does. True if it turned.
 static inline bool roundKnob(RoundUi& ui, const RoundLayout& L, const Fleet& f, int steps, uint32_t ms) {
-  if (!steps || ui.screen != RoundScreen::Home || !isSpring(L) || f.count < 2) return false;
-  const int K = L.spring()->K;
+  if (!steps || ui.down || ui.screen != RoundScreen::Home || !isSpring(L) || f.count < 2) return false;
+  const int K = springTurn(*L.spring(), f.count);
   const int at = spring_detail::iround(springPos(ui.spring, ms)), to = spring_detail::iround(ui.spring.to);
   int target = to + steps;
-  if (target > at + K) target = at + K;
-  if (target < at - K) target = at - K;
+  // Capped in the detent's own direction only: a longer turn already under way stays.
+  if (steps > 0 && target > at + K) target = to > at + K ? to : at + K;
+  if (steps < 0 && target < at - K) target = to < at - K ? to : at - K;
   if (target == to) return false;
   springStep(ui, f, target - to, ms);
   ui.lastTouchMs = ms;   // holds off the turn to a waiter, as a touch does

@@ -342,7 +342,8 @@ static void knobPump() {
   const int steps = board.knobSteps();
   if (!steps) return;
   const uint32_t now = millis();
-  if (fleet && roundKnob(ui, *board.layout, fleet->fleet, steps, now)) ROUND_LOG("knob: %+d", steps);
+  const bool onNotice = !fleet || !fleet->have || linkState() != LinkState::Live || updating();   // as touchPump: nothing hidden moves
+  if (!onNotice && roundKnob(ui, *board.layout, fleet->fleet, steps, now)) ROUND_LOG("knob: %+d", steps);
   lastActiveMs = now;
   dirty = true;
 }
