@@ -535,6 +535,7 @@ int main() {
   testPartial(layoutSpring21());
   testPartial(layoutSpring28());
   testMiddleClear(layoutSpring28());
+  testMiddleClear(layoutSpringKnob175());
   testFitsGlass(layoutSpringKnob175(), 232.f);
   return 0;
 }

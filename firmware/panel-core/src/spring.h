@@ -66,7 +66,10 @@ static inline SpringGeom springDial21() {
 // glass shows only r <= 232, so the turn, the dots, the rim arrow and the notch sit further in.
 static inline SpringGeom springKnob175() {
   SpringGeom g = springDial21();
-  g.rOut = 170; g.rIn = 160; g.loopR = 164;   // a waiter's outer ring reaches 60 px past its critter
+  g.sel = 5; g.ring = 3;                        // smaller critters: a waiter's rings stay inside the glass
+  g.rOut = 182; g.rIn = 172; g.loopR = 176;
+  g.nameW = 240; g.metaW = 230;                 // clear of the critters at 3 and 9 o'clock
+  g.phraseBase -= 4; g.metaBase -= 4; g.barY -= 4; g.netBase -= 4;
   g.dotsR = 222; g.arrowR = 223; g.notchTop = 11;
   return g;
 }
