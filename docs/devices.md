@@ -20,6 +20,7 @@ them again.
 |---|---|---|---|---|---|---|---|---|
 | <img src="images/devices/round-28-home.png" width="90" alt=""> | [Waveshare ESP32-S3-Touch-LCD-2.8C](#waveshare-esp32-s3-touch-lcd-28c-round-28) | 2.8″ round, 480×480 | the spring: 9 agents round the ring | yes, multi-touch | yes | yes | not yet | [`waveshare-touch-lcd-28c`](../firmware/devices/waveshare-touch-lcd-28c) |
 | <img src="images/devices/round-21-home.png" width="90" alt=""> | [Waveshare ESP32-S3-Touch-LCD-2.1](#waveshare-esp32-s3-touch-lcd-21-round-21) | 2.1″ round, 480×480 | the spring: 7 agents round the ring | yes | yes | yes | not yet | [`waveshare-touch-lcd-21`](../firmware/devices/waveshare-touch-lcd-21) |
+| <img src="images/devices/knob175-home.png" width="84" alt=""> | [Waveshare ESP32-P4-Knob-Touch-AMOLED-1.75](#waveshare-esp32-p4-knob-touch-amoled-175-round-175-with-a-knob) | 1.75″ round AMOLED, 466×466, and a knob | the spring: 7 agents round the ring, turned by the knob | yes | no, USB only | no | not yet | [`waveshare-p4-knob-amoled-175`](../firmware/devices/waveshare-p4-knob-amoled-175) |
 | <img src="images/devices/lcd4-home.png" width="90" alt=""> | [Waveshare ESP32-S3-Touch-LCD-4](#waveshare-esp32-s3-touch-lcd-4-square-4) | 4″ square, 480×480 | the deck's 4×4 grid, like the desk panel | yes | yes | yes | yes | [`waveshare-touch-lcd-4`](../firmware/devices/waveshare-touch-lcd-4) |
 | <img src="images/devices/amoled18-home.png" width="74" alt=""> | [Waveshare ESP32-S3-Touch-AMOLED-1.8](#waveshare-esp32-s3-touch-amoled-18) | 1.8″ AMOLED, 368×448 | 2×2 tiles in a scrolling list | yes | yes | yes | yes | [`waveshare-touch-amoled-18`](../firmware/devices/waveshare-touch-amoled-18) |
 | <img src="images/devices/t4s3-home.png" width="68" alt=""> | [LilyGO T4-S3](#lilygo-t4-s3-241-amoled) | 2.41″ AMOLED, 450×600 | 2×3 tiles in a scrolling list | yes | yes | yes | yes | [`lilygo-t4-s3`](../firmware/devices/lilygo-t4-s3) |
@@ -111,6 +112,24 @@ critters for its size.
 - **Known issues:** none open.
 - **Get one:** [Waveshare ESP32-S3-Touch-LCD-2.1](https://www.waveshare.com/esp32-s3-touch-lcd-2.1.htm)
   (about $33 in Waveshare's shop, October 2026). Details: [the board's README](../firmware/devices/waveshare-touch-lcd-21/README.md).
+
+## Waveshare ESP32-P4-Knob-Touch-AMOLED-1.75 (round 1.75″, with a knob)
+
+The 2.1″'s spring on a round AMOLED with a knob round it: turn the knob and the ring turns, one
+agent per click, with a short tick from its motor.
+
+<img src="images/devices/knob175-home.png" width="160" alt="the spring with agents waiting">
+
+- **What's special:** the knob. It turns the ring on home only (on a card or a prompt it does
+  nothing), and a click wakes a dimmed screen. The ring, the dots and the rim arrow sit a little
+  further in than on the 2.1″, inside this glass.
+- **Gestures:** as on the 2.1″; BOOT goes home.
+- **Build:** `idf5` only (`pio run -d firmware/devices/waveshare-p4-knob-amoled-175/idf5 -e idf5 -t upload`).
+  Plug the cable into the board's USB-serial port (turn the plug over if no port shows up).
+- **Known issues:** USB only for now: Wi-Fi and Bluetooth go through the board's ESP32-C6, a
+  follow-up. Not in the release builds or the web flasher yet.
+- **Get one:** [Waveshare ESP32-P4-Knob-Touch-AMOLED-1.75](https://www.waveshare.com/wiki/ESP32-P4-Knob-Touch-AMOLED-1.75).
+  Details: [the board's README](../firmware/devices/waveshare-p4-knob-amoled-175/README.md).
 
 ## Waveshare ESP32-S3-Touch-LCD-4 (square 4″)
 

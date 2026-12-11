@@ -14,6 +14,7 @@ under [`../devices`](../devices) holds only its board's drivers (display, touch,
 | LilyGO T4-S3, 2.41″ AMOLED, 450×600 | `layout_square.h`, `specT4S3()`: the 1.8″'s UI with 2×3 tiles on screen, bigger critters, the card's numbers one to a line | `devices/lilygo-t4-s3` |
 | Waveshare ESP32-S3-Touch-LCD-2.8C, 480×480 round | `layout_spring.h`, `layoutSpring28()`: the spring carousel, nine to a turn | `devices/waveshare-touch-lcd-28c` |
 | Waveshare ESP32-S3-Touch-LCD-2.1, 480×480 round | `layout_spring.h`, `layoutSpring21()`: the spring carousel, seven to a turn | `devices/waveshare-touch-lcd-21` |
+| Waveshare ESP32-P4-Knob-Touch-AMOLED-1.75, 466×466 round | `layout_spring.h`, `layoutSpringKnob175()`: the 2.1″'s spring inside the 466 glass, turned by the knob (`RoundBoard::knobSteps`) | `devices/waveshare-p4-knob-amoled-175` |
 
 ## What's here
 

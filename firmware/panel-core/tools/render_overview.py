@@ -25,6 +25,7 @@ DEST = ROOT / "docs/images/devices"
 BOARDS = {
     "spring": (0, "round"),
     "spring28": (0, "round"),
+    "knob175": (0, "round"),
     "lcd4": (300, 10),
     "amoled18": (300, 44),
     "t4s3": (300, 24),
@@ -39,6 +40,7 @@ SHOTS = {
     "round-21-prompt": ("spring", "prompt"),
     "round-21-wifi": ("spring", "wifi-joining"),
     "round-28-home": ("spring28", "home-22"),
+    "knob175-home": ("knob175", "home-8"),
     "round-28-detail": ("spring28", "detail"),
     "round-28-prompt": ("spring28", "prompt-question"),
     "round-28-wifi": ("spring28", "home-wifi"),
@@ -99,6 +101,8 @@ def main() -> None:
     DEST.mkdir(parents=True, exist_ok=True)
     for name, (layout, frame) in SHOTS.items():
         im = Image.open(out / layout / f"{frame}.ppm").convert("RGB")
+        if layout == "knob175":   # the panel shows the 480 frame's middle 466 x 466
+            im = im.crop((7, 7, 473, 473))
         im.putalpha(mask(im.size, BOARDS[layout][1]))
         path = DEST / f"{name}.png"
         im.save(path, optimize=True)

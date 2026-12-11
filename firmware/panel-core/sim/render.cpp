@@ -1,7 +1,7 @@
 // Host renderer: draws the same frames as the board, without the board.
 //
 //   c++ -std=c++17 -Isrc -I../deck-link/src -I../deck-link/src/proto sim/render.cpp -o out/render
-//   out/render ../../docs/fixtures/state.json out/frames [ms] [147|lcd4|amoled18|t4s3|orbit|dial|spring|spring28|selftest28|selftest21] [pets]
+//   out/render ../../docs/fixtures/state.json out/frames [ms] [147|lcd4|amoled18|t4s3|orbit|dial|spring|spring28|knob175|selftest28|selftest21] [pets]
 //
 // The State JSON file becomes the Deck Link frames the deck would send
 // (sim/fixture.h), and those go through the board's adapter (deck_model.h).
@@ -486,10 +486,12 @@ int main(int argc, char** argv) {
     static const DialPanel dial(layoutDial21());
     return round_shots::render(dir, dial, "waveshare-touch-lcd-21-8e04d2", fleet, ms, now);
   }
-  if (layout == "spring" || layout == "spring28") {
-    static const SpringPanel s21(layoutSpring21()), s28(layoutSpring28());
-    const SpringPanel& spring = layout == "spring" ? s21 : s28;
-    const char* dev = layout == "spring" ? "waveshare-touch-lcd-21-8e04d2" : "waveshare-touch-lcd-28c-3c71bf";
+  if (layout == "spring" || layout == "spring28" || layout == "knob175") {
+    static const SpringPanel s21(layoutSpring21()), s28(layoutSpring28()), s175(layoutSpringKnob175());
+    const SpringPanel& spring = layout == "spring" ? s21 : layout == "spring28" ? s28 : s175;
+    const char* dev = layout == "spring"   ? "waveshare-touch-lcd-21-8e04d2"
+                      : layout == "spring28" ? "waveshare-touch-lcd-28c-3c71bf"
+                                             : "waveshare-p4-knob-amoled-175-5a7c10";
     const int r = round_shots::render(dir, spring, dev, fleet, ms, now);
     return r ? r : round_shots::renderSpring(dir, spring, dev, fleet, ms, now);
   }
@@ -498,7 +500,7 @@ int main(int argc, char** argv) {
   if (layout == "selftest21")
     return round_shots::renderSelftest(dir, "waveshare-touch-lcd-21", "tca9554 ok" DECK_DOT "cst820 ok", 16000000);
   if (layout != "147") {
-    fprintf(stderr, "unknown layout %s (147, lcd4, amoled18, t4s3, orbit, dial, spring, spring28, selftest28, selftest21)\n", layout.c_str());
+    fprintf(stderr, "unknown layout %s (147, lcd4, amoled18, t4s3, orbit, dial, spring, spring28, knob175, selftest28, selftest21)\n", layout.c_str());
     return 2;
   }
 
