@@ -63,9 +63,10 @@ static inline SpringGeom springDial21() {
 }
 
 // The Knob's (1.75″ AMOLED, 466 px round): the Dial's turn on a frame whose
-// glass shows only r <= 232, so the dots, the rim arrow and the notch sit further in.
+// glass shows only r <= 232, so the turn, the dots, the rim arrow and the notch sit further in.
 static inline SpringGeom springKnob175() {
   SpringGeom g = springDial21();
+  g.rOut = 170; g.rIn = 160; g.loopR = 164;   // a waiter's outer ring reaches 60 px past its critter
   g.dotsR = 222; g.arrowR = 223; g.notchTop = 11;
   return g;
 }

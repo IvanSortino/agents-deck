@@ -392,41 +392,63 @@ static void testMiddleClear(const SpringLayout& L) {
 }
 
 // Everything on home stays inside a circle of radius maxR round the frame's
-// centre: a crowd past a turn (the dots) and a waiter off the turn on either
-// side (the rim arrow). The 1.75″ glass shows only r <= 232 of the frame.
-static void testFitsGlass(const SpringLayout& L, float maxR) {
-  const SpringPanel P(L);
-  std::vector<uint16_t> px(480 * 480);
+// centre (the 1.75″ glass shows only r <= 232 of the frame): every fleet up
+// to a crowd past a turn (the dots), every agent waiting (its rings) or done
+// unseen (its dashed ring), with pets and hats, and a waiter off the turn on
+// either side (the rim arrow).
+static void fitsGlass(const SpringLayout& L, const SpringPanel& P, Fleet& f, int waiter, float maxR) {
+  static std::vector<uint16_t> px(480 * 480);
   Canvas c{px.data(), 480, 480};
-  for (int waiter : {L.G.K + 3, 30 - L.G.K - 3}) {
-    Fleet f = crowd(30);
-    RoundUi ui;
-    NetView net;
-    uint32_t ms = 5000;
-    ui.lastTouchMs = ms;   // no turning to the waiter by itself
-    roundSync(ui, P, f, ms);
-    springSet(ui.spring, 0);
-    springFeature(ui, f);
+  RoundUi ui;
+  NetView net;
+  uint32_t ms = 5000;
+  ui.lastTouchMs = ms;   // no turning to a waiter by itself
+  roundSync(ui, P, f, ms);
+  springSet(ui.spring, 0);
+  springFeature(ui, f);
+  if (waiter >= 0) {
     wait(f.agents[waiter]);
     roundSync(ui, P, f, ms);
-    roundTick(ui, P, f, ++ms);
-    assert(spring_draw::arrowSide(L.G, f, roundFeatured(ui, f)) != 0);
-    RoundInput in{&f, LinkState::Live, "dev", RoundScope::Act, ms, 2000, &ui, 0, &net};
-    P.draw(c, in);
-    int drawn = 0;
-    for (int y = 0; y < 480; y++)
-      for (int x = 0; x < 480; x++) {
-        if (px[y * 480 + x] == L.T.t.bg) continue;
-        const float r = hypotf(x - 240 + 0.5f, y - 240 + 0.5f);
-        if (r > 238) continue;   // the round mask (black past r 240)
-        drawn++;
-        if (r > maxR) {
-          fprintf(stderr, "waiter %d: pixel at %d,%d is %.1f from the centre\n", waiter, x, y, r);
-          assert(false);
-        }
-      }
-    assert(drawn > 1000);
   }
+  roundTick(ui, P, f, ++ms);
+  if (waiter >= 0) assert(spring_draw::arrowSide(L.G, f, roundFeatured(ui, f)) != 0);
+  RoundInput in{&f, LinkState::Live, "dev", RoundScope::Act, ms, 2000, &ui, 0, &net};
+  P.draw(c, in);
+  int drawn = 0;
+  for (int y = 0; y < 480; y++)
+    for (int x = 0; x < 480; x++) {
+      if (px[y * 480 + x] == L.T.t.bg) continue;
+      const float r = hypotf(x - 240 + 0.5f, y - 240 + 0.5f);
+      if (r > 238) continue;   // the round mask (black past r 240, its edge blended)
+      drawn++;
+      if (r > maxR) {
+        fprintf(stderr, "%d agents (waiter %d): pixel at %d,%d is %.1f from the centre\n", f.count, waiter, x, y, r);
+        assert(false);
+      }
+    }
+  assert(drawn > 1000);
+}
+
+static void testFitsGlass(const SpringLayout& L, float maxR) {
+  const SpringPanel P(L);
+  for (int waiter : {L.G.K + 3, 30 - L.G.K - 3}) {
+    Fleet f = crowd(30);
+    fitsGlass(L, P, f, waiter, maxR);
+  }
+  for (int n = 1; n <= 20; n++)
+    for (bool waiting : {true, false}) {
+      Fleet f = crowd(n);
+      for (int i = 0; i < n; i++) {
+        Agent& a = f.agents[i];
+        if (waiting) wait(a);
+        else a.unseen = true;
+        a.pet.has = true;
+        a.pet.stage = (uint8_t)(i % 7);
+        a.pet.mood = DECK_PET_FED;
+        a.hat = 2;
+      }
+      fitsGlass(L, P, f, -1, maxR);
+    }
 }
 
 // A knob detent turns the ring one agent, clockwise like a swipe left; a
