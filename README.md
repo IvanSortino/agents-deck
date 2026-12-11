@@ -302,7 +302,7 @@ go over Bluetooth: a board updates over Wi-Fi or the cable. More in
 | boards on USB and Wi-Fi, flashing, board updates | yes | yes | yes |
 | boards over Bluetooth | yes (the app) | not yet | not yet |
 | start agents with `agentctl new`, restore after a restart | yes (needs tmux) | yes (needs tmux) | not yet: needs tmux |
-| jump to the agent's terminal | iTerm2, Orca, cmux, Codex app | where the harness supports it | not yet |
+| jump to the agent's terminal | iTerm2, Ghostty, Orca, cmux, Codex app | where the harness supports it | not yet |
 | updates itself | yes | yes (the `.deb` tells you; your package manager installs) | yes, when installed with the installer (the `.zip` tells you) |
 | signed by the platform | notarized by Apple, once the project's certificate is set up | no platform signing | not yet: SmartScreen warns |
 
@@ -512,7 +512,7 @@ protobuf version of it.
   link from LE Secure Connections pairing with the 6-digit code on the board's own screen. A board
   added that way is a device like any other, with a scope and an audit log, and can be revoked.
   Firmware never goes over Bluetooth.
-- **Codex files are only read.** App control on a Mac is a single Apple event (asking iTerm for its API cookie): no synthetic keystrokes, no screen reading.
+- **Codex files are only read.** App control on a Mac is a single Apple event (asking iTerm for its API cookie), or Ghostty's AppleScript to find, raise or open a tab: no synthetic keystrokes, no screen reading.
 - **Secrets** live in your data folder (`~/.local/share/agents-terminal/` on macOS and Linux,
   `%LOCALAPPDATA%\agents-deck` on Windows; `0700` / `0600`), and on a Mac the deck's key and the
   default Wi-Fi password in the Keychain.

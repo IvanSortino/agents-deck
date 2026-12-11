@@ -31,6 +31,7 @@ import (
 	"github.com/brushknight/agents-deck/backend/internal/daemon"
 	"github.com/brushknight/agents-deck/backend/internal/demo"
 	"github.com/brushknight/agents-deck/backend/internal/devices"
+	"github.com/brushknight/agents-deck/backend/internal/ghostty"
 	"github.com/brushknight/agents-deck/backend/internal/hats"
 	"github.com/brushknight/agents-deck/backend/internal/link"
 	"github.com/brushknight/agents-deck/backend/internal/model"
@@ -62,7 +63,7 @@ const usage = `agentctl: runs and controls agents deck
   agentctl set hat <agent|folder> <shape> [colour] | auto
   agentctl live                  Claude sessions started by hand in other terminals
   agentctl add <session>         put one of them on the deck (watched)
-  agentctl reopen                iTerm tabs for every agent no terminal shows (after a crash)
+  agentctl reopen                iTerm (or Ghostty) tabs for every agent no terminal shows (after a crash)
   agentctl resume <agent or session>... [-d] [--force]
                                  bring an agent back and open it: lost with the tmux server
                                  (restored), ended (resumed), a Claude session not on the deck
@@ -635,7 +636,7 @@ func addCmd(args []string) error {
 	return nil
 }
 
-// reopen opens an iTerm tab for every live agent that no terminal shows, e.g.
+// reopen opens an iTerm (else Ghostty) tab for every live agent that no terminal shows, e.g.
 // after iTerm quit or crashed (the agents kept running in tmux).
 func reopen() error {
 	s, err := state()
@@ -645,6 +646,25 @@ func reopen() error {
 	self, err := os.Executable()
 	if err != nil {
 		return err
+	}
+	if ghostty.InsteadOfITerm() {
+		n := 0
+		for _, a := range s.Agents {
+			if a.Attached || a.External || a.Status == model.Exited {
+				continue
+			}
+			if err := ghostty.Open(fmt.Sprintf("'%s' attach %s", strings.ReplaceAll(self, "'", ""), a.ID)); err != nil {
+				return err
+			}
+			fmt.Printf("%s  %s\n", a.ID, a.Title)
+			n++
+		}
+		if n == 0 {
+			fmt.Println("every agent already has a terminal")
+		} else {
+			fmt.Printf("opened %d tab(s) in Ghostty\n", n)
+		}
+		return nil
 	}
 	esc := strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace
 	var script strings.Builder

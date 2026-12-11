@@ -4,7 +4,9 @@ import (
 	"errors"
 	"sync"
 
+	"github.com/brushknight/agents-deck/backend/internal/ghostty"
 	"github.com/brushknight/agents-deck/backend/internal/iterm2"
+	"github.com/brushknight/agents-deck/backend/internal/term"
 )
 
 // itermLink keeps one authenticated connection to iTerm's API and uses it to
@@ -70,4 +72,21 @@ func (l *itermLink) activate(tty string) error {
 		}
 	}
 	return errNotShown
+}
+
+// raise brings the terminal tab showing tty to the front: Ghostty's when
+// Ghostty shows it, else the iTerm window (its tab selected through iTerm's
+// API when selectTab), with StealFocus, which also raises a hotkey window.
+func (d *Daemon) raise(tty string, selectTab bool) (how string, err error) {
+	if ghostty.Focus(tty) == nil {
+		return "Ghostty tab selected", nil
+	}
+	how = "window"
+	if selectTab {
+		how = "tab selected"
+		if err := d.iterm.selectTTY(tty); err != nil {
+			how = "window only (" + err.Error() + ")"
+		}
+	}
+	return how, term.StealFocus(tty)
 }

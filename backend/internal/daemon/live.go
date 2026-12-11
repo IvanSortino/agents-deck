@@ -19,11 +19,11 @@ import (
 
 	"github.com/brushknight/agents-deck/backend/internal/accounts"
 	"github.com/brushknight/agents-deck/backend/internal/claude"
+	"github.com/brushknight/agents-deck/backend/internal/ghostty"
 	"github.com/brushknight/agents-deck/backend/internal/model"
 	"github.com/brushknight/agents-deck/backend/internal/paths"
 	"github.com/brushknight/agents-deck/backend/internal/server"
 	"github.com/brushknight/agents-deck/backend/internal/store"
-	"github.com/brushknight/agents-deck/backend/internal/term"
 )
 
 // errLive answers actions a watched session can't take from the deck.
@@ -377,11 +377,8 @@ func (d *Daemon) focusLive(e store.Entry) error {
 	if e.LiveTTY == "" {
 		return errors.New("its terminal is unknown")
 	}
-	how := "tab selected"
-	if err := d.iterm.selectTTY(e.LiveTTY); err != nil {
-		how = "window only (" + err.Error() + ")"
-	}
-	if err := term.StealFocus(e.LiveTTY); err != nil {
+	how, err := d.raise(e.LiveTTY, true)
+	if err != nil {
 		return err
 	}
 	log.Printf("focus %s (live): %s", e.A.ID, how)
@@ -408,6 +405,13 @@ func (d *Daemon) attachBackground(e store.Entry) error {
 		return errors.New("can't open this background session")
 	}
 	cmd := shellJoin([]string{bin, "attach", e.LiveAttach})
+	if ghostty.InsteadOfITerm() {
+		if err := ghostty.Open(cmd); err != nil {
+			return err
+		}
+		log.Printf("focus %s (background): claude attach %s in Ghostty", e.A.ID, e.LiveAttach)
+		return nil
+	}
 	script := "tell application \"iTerm2\"\n activate\n if (count of windows) = 0 then create window with default profile\n tell current window to create tab with default profile command \"" +
 		strings.ReplaceAll(cmd, `"`, `\"`) + "\"\nend tell"
 	if out, err := exec.Command("osascript", "-e", script).CombinedOutput(); err != nil {

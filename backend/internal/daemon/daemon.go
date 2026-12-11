@@ -16,6 +16,7 @@ import (
 
 	"github.com/brushknight/agents-deck/backend/internal/accounts"
 	"github.com/brushknight/agents-deck/backend/internal/claude"
+	"github.com/brushknight/agents-deck/backend/internal/ghostty"
 	"github.com/brushknight/agents-deck/backend/internal/header"
 	"github.com/brushknight/agents-deck/backend/internal/limits"
 	"github.com/brushknight/agents-deck/backend/internal/model"
@@ -685,29 +686,29 @@ func (d *Daemon) Focus(id string) error {
 					return fmt.Errorf("focus: %v", err)
 				}
 			}
-			if err := term.StealFocus(front.TTY); err != nil {
+			how, err := d.raise(front.TTY, false)
+			if err != nil {
 				return fmt.Errorf("focus: %v", err)
 			}
-			log.Printf("focus %s [tmux]: %s switched to it", id, front.TTY)
+			log.Printf("focus %s [tmux]: %s switched to it, %s", id, front.TTY, how)
 			return nil
 		}
 	default: // TermITerm, TermWindow
 		if own != nil {
-			how := "window"
-			if mode == TermITerm {
-				// Select the agent's tab and pane through iTerm's API…
-				how = "tab selected"
-				if err := d.iterm.selectTTY(own.TTY); err != nil {
-					how = "window only (" + err.Error() + ")"
-				}
-			}
-			// …and StealFocus brings the window up (also a hidden hotkey window).
-			if err := term.StealFocus(own.TTY); err != nil {
+			how, err := d.raise(own.TTY, mode == TermITerm)
+			if err != nil {
 				return fmt.Errorf("focus: %v", err)
 			}
 			log.Printf("focus %s [%s]: %s, %s", id, mode, own.TTY, how)
 			return nil
 		}
+	}
+	if ghostty.InsteadOfITerm() { // no terminal shows it: open one
+		if err := ghostty.Open(shellJoin([]string{d.Agentctl, "attach", id})); err != nil {
+			return fmt.Errorf("focus: %v", err)
+		}
+		log.Printf("focus %s: opened in a new Ghostty tab", id)
+		return nil
 	}
 	return fmt.Errorf("not open in any terminal — run `agentctl attach %s` once", id)
 }
