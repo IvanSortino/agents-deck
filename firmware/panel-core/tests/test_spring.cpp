@@ -478,6 +478,26 @@ static void testKnobAccumulates() {
   assert(ui.spring.to == t0 + 3);
 }
 
+// A fast spin (many detents at once, or one after another faster than the
+// ring turns) runs the ring at most one turn (K agents) ahead of where it
+// is, either way: it stops soon after the knob does.
+static void testKnobFastSpin() {
+  Fleet f = crowd(40);
+  for (int dir : {1, -1}) {
+    RoundUi ui;
+    roundSync(ui, kSpring, f, 5000);
+    springSet(ui.spring, 0);
+    uint32_t ms = 5000;
+    for (int k = 0; k < 200; k++, ms += 2) {
+      roundKnob(ui, kSpring, f, dir * 3, ms);
+      const float ahead = (ui.spring.to - springPos(ui.spring, ms)) * dir;
+      assert(ahead <= G.K + 0.5f);
+    }
+    roundKnob(ui, kSpring, f, 50 * dir, ms);   // one call with many detents too
+    assert((ui.spring.to - springPos(ui.spring, ms)) * dir <= G.K + 0.5f);
+  }
+}
+
 // Off home (a card, a prompt) the knob moves nothing hidden.
 static void testKnobIgnoredOffHome() {
   Fleet f = crowd(20);
@@ -506,6 +526,7 @@ static void testKnobFewAgents() {
 int main() {
   testKnobTurnsHome();
   testKnobAccumulates();
+  testKnobFastSpin();
   testKnobIgnoredOffHome();
   testKnobFewAgents();
   testGeometry();

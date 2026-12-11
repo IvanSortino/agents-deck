@@ -143,12 +143,15 @@ constexpr int PIN_KNOB_CW = 20, PIN_KNOB_CCW = 21, PIN_MOTOR_IN1 = 22, PIN_MOTOR
 #ifndef KNOB_TICK_MS
 #define KNOB_TICK_MS 15
 #endif
+#ifndef KNOB_TICK_GAP_MS   // a fast spin: at most one tick this often, so the motor rests
+#define KNOB_TICK_GAP_MS 40
+#endif
 static volatile int32_t knobNet = 0;   // detents, clockwise positive; written by the task only
 
 static void knobTask(void*) {
   const int pins[2] = {PIN_KNOB_CW, PIN_KNOB_CCW};
   int raw[2] = {HIGH, HIGH}, stable[2] = {HIGH, HIGH};
-  uint32_t since[2] = {0, 0}, tickUntil = 0;
+  uint32_t since[2] = {0, 0}, tickUntil = 0, tickAt = 0;
   for (;;) {
     const uint32_t now = millis();
     for (int i = 0; i < 2; i++) {
@@ -158,8 +161,11 @@ static void knobTask(void*) {
         stable[i] = v;
         if (v == LOW) {
           knobNet = knobNet + (i == 0 ? 1 : -1);
-          digitalWrite(PIN_MOTOR_IN1, HIGH);
-          tickUntil = now + KNOB_TICK_MS;
+          if (!tickUntil && now - tickAt >= KNOB_TICK_GAP_MS) {
+            digitalWrite(PIN_MOTOR_IN1, HIGH);
+            tickAt = now;
+            tickUntil = now + KNOB_TICK_MS;
+          }
         }
       }
     }
