@@ -3,6 +3,7 @@ package claude
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -268,4 +269,18 @@ func FindTranscript(projects []string, cwd, sessionID string) (path string, ok b
 	p := findTranscript(projects, cwd, sessionID)
 	_, err := os.Stat(p)
 	return p, err == nil
+}
+
+// FromDesktopApp reports whether the Claude desktop app runs the session that
+// writes transcript (its lines carry "entrypoint":"claude-desktop"). Such a
+// session has no terminal: it shows in the app's Code tab.
+func FromDesktopApp(transcript string) bool {
+	f, err := os.Open(transcript)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	buf := make([]byte, 64<<10) // the first lines say it; the rest of the file can be large
+	n, _ := io.ReadFull(f, buf)
+	return strings.Contains(string(buf[:n]), `"entrypoint":"claude-desktop"`)
 }

@@ -371,6 +371,9 @@ func (d *Daemon) focusLive(e store.Entry) error {
 	if e.LiveTTY == "" && e.LiveAttach != "" {
 		return d.attachBackground(e)
 	}
+	if e.LiveTTY == "" && claude.FromDesktopApp(e.Transcript) {
+		return openDesktopApp(e)
+	}
 	if e.LiveTTY == "" {
 		return errors.New("its terminal is unknown")
 	}
@@ -382,6 +385,16 @@ func (d *Daemon) focusLive(e store.Entry) error {
 		return err
 	}
 	log.Printf("focus %s (live): %s", e.A.ID, how)
+	return nil
+}
+
+// openDesktopApp brings the Claude desktop app forward for a session it runs.
+// shortcut: raises the app only; selecting the session needs a documented deep link.
+var openDesktopApp = func(e store.Entry) error {
+	if out, err := exec.Command("open", "-a", "Claude").CombinedOutput(); err != nil {
+		return fmt.Errorf("Claude app: %v: %s", err, strings.TrimSpace(string(out)))
+	}
+	log.Printf("focus %s (Claude app)", e.A.ID)
 	return nil
 }
 
